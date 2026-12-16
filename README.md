@@ -1,6 +1,6 @@
 # evalkeen client dashboard
 
-Owner/staff dashboard for the WhatsApp lead-qualifier bot. Next.js 15 (App Router) + Supabase.
+Owner/staff dashboard for the Meta lead engine (Instant Form → WhatsApp → qualify → callback) and direct WhatsApp enquiries. Next.js 15 (App Router) + Supabase.
 
 ## How it fits together
 
@@ -19,10 +19,12 @@ WhatsApp → n8n bot ──(after reply)──► Supabase public.ingest_lead() 
 | Route | What it shows |
 |---|---|
 | `/login` | Email + password |
-| `/` | KPIs (7 / 30 days vs previous period), hot & warm leads not contacted, enquiries by service |
+| `/` | KPIs (form leads, WhatsApp reply rate, hot, callbacks), funnel of form leads, Needs your attention (asked for a person → calls due today → hot → no WhatsApp reply after `clients.no_reply_alert_min` → warm), leads by campaign, enquiries by service |
 | `/services/[id]` | Per-service: totals, countries asked for, answer breakdowns, recent leads |
-| `/leads` | All leads, filter by score, search by name or phone |
-| `/leads/[id]` | Answers, score reason, timeline, WhatsApp conversation, status buttons |
+| `/leads` | All leads with source + WhatsApp state; filter by score, waiting for reply, no reply, asked for a person, callback requested, source; search by name or phone |
+| `/leads/[id]` | Source (campaign/ad/form), asked-for-a-person banner, callback card, qualification + form answers, follow-up line, timeline, conversation incl. follow-ups, status buttons |
+
+**Status vs WhatsApp state:** Status (New → Contacted → Booked → Consulted / Lost) is the team's own pipeline; the bot never changes it. WhatsApp state (waiting · nudge n of 3 · no reply · replied · asked for a person) is derived from `followup_state`, `followup_attempts`, `first_reply_at` and `needs_human`. A callback request is stored in `callback_pref` / `callback_at` and shown as a Callback badge, not as Booked.
 
 Status buttons are hidden behind "managed in your CRM" when `clients.status_owner = 'crm'`.
 

@@ -10,6 +10,7 @@ export type Client = {
   logo_url: string | null;
   timezone: string;
   status_owner: "dashboard" | "crm";
+  no_reply_alert_min: number;
 };
 
 export type Profile = {
@@ -42,7 +43,7 @@ export const getContext = cache(async () => {
 
   const { data: clients } = await supabase
     .from("clients")
-    .select("id, name, slug, logo_url, timezone, status_owner")
+    .select("id, name, slug, logo_url, timezone, status_owner, no_reply_alert_min")
     .eq("is_active", true)
     .order("name")
     .returns<Client[]>();
