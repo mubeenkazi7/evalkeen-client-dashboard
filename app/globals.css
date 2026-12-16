@@ -173,3 +173,45 @@ td.alert { color: var(--accent-ink); font-weight: 600; }
 .primary { min-height: 48px; background: var(--ink); color: #fff; border: 0; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; }
 .primary:disabled { opacity: 0.6; cursor: default; }
 .error { color: var(--accent-ink); font-size: 14px; }
+
+/* v2: ad leads — source, WhatsApp state, callback */
+.pill.wa-chat { background: #f1f0ec; color: var(--muted); }
+.pill.wa-waiting { background: #fdf1dc; color: #8a4b08; }
+.pill.wa-noreply { background: #ededef; color: #4b4b55; }
+.pill.wa-human { background: var(--hot-bg); color: var(--hot); }
+.pill.wa-stopped { background: #ededef; color: #4b4b55; }
+.pill.wa-replied { background: var(--contacted-bg); color: var(--contacted); }
+.pill.cb { background: var(--booked-bg); color: var(--booked); margin-left: 6px; }
+.src-cell { display: flex; flex-direction: column; gap: 2px; }
+.src { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.src-test { color: var(--muted); }
+.src-camp { font-size: 12px; font-weight: 400; color: var(--muted); }
+.cells { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.select { border: 1px solid #dad7cf; border-radius: 8px; padding: 10px 12px; font-size: 13px; font-weight: 600; background: #fff; color: var(--ink-2); min-height: 40px; }
+
+/* banner on lead detail */
+.banner { display: flex; gap: 12px; align-items: flex-start; background: var(--hot-bg); border: 1px solid #f3c7c2; color: var(--hot); border-radius: 12px; padding: 14px 16px; font-size: 14px; line-height: 1.5; }
+.banner b { display: block; font-size: 15px; }
+.banner .s { color: #7a2a22; }
+
+/* callback card */
+.cbcard .when { font-family: var(--display); font-size: 22px; font-weight: 600; }
+.cbcard .cd { font-size: 13px; font-weight: 600; color: var(--muted); }
+.cbcard .cd.overdue { color: var(--accent-ink); }
+
+/* funnel */
+.funnel { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.fstep { background: #faf9f6; border: 1px solid var(--line-soft); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+.fstep .n { font-family: var(--display); font-size: 28px; font-weight: 600; line-height: 1; }
+.fstep .l { font-size: 13px; color: var(--muted); font-weight: 500; }
+.fstep .p { font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.fside { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 13px; color: var(--muted); }
+.fside b { color: var(--ink-2); }
+
+/* attention groups */
+.att-group + .att-group { margin-top: 6px; }
+.att-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 10px 4px 4px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
+.att-head a { text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--accent-ink); border: 0; padding: 0; min-height: 0; display: inline; font-weight: 600; }
+.dot.human { background: var(--accent); box-shadow: 0 0 0 3px var(--hot-bg); }
+.dot.due { background: var(--booked); }
+.dot.noreply { background: #8b8b94; }
