@@ -94,7 +94,7 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
   const chat = ev.map((e) => ({ e, text: bubbleText(e) })).filter((m) => m.text);
   const hasCaptureEvent = ev.some((e) => e.type === "lead_captured");
   const timeline = [
-    ...(hasCaptureEvent ? [] : [{ id: 0, label: form ? "Lead form submitted" : "First WhatsApp message", when: lead.first_message_at }]),
+    ...(hasCaptureEvent ? [] : [{ id: 0, label: form ? "Lead form submitted" : lead.source === "meta_ctwa" ? "Messaged from a WhatsApp ad" : "First WhatsApp message", when: lead.first_message_at }]),
     ...ev.map((e) => ({ id: e.id, label: eventLabel(e), when: e.created_at })).filter((t) => t.label),
   ];
 

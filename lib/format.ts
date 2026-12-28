@@ -67,10 +67,13 @@ export function pct(n: number, d: number) {
 
 // ---------- lead source + WhatsApp state ----------
 
-export const SOURCE_LABEL: Record<string, string> = { meta_form: "Meta form", whatsapp: "WhatsApp", test: "Test form" };
+export const SOURCE_LABEL: Record<string, string> = { meta_form: "Meta form", meta_ctwa: "WhatsApp ad", whatsapp: "Direct WhatsApp", test: "Test form" };
+
+// Leads who filled a form first. Click-to-WhatsApp ad leads message us themselves, so they are not form leads.
+export const FORM_SOURCES = ["meta_form", "test"];
 
 export function isFormLead(l: { source?: string | null }) {
-  return !!l.source && l.source !== "whatsapp";
+  return !!l.source && FORM_SOURCES.includes(l.source);
 }
 
 export type WaTone = "chat" | "waiting" | "noreply" | "human" | "stopped" | "replied";

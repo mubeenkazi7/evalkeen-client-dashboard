@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireClient } from "@/lib/context";
-import { callbackCountdown, delta, endOfToday, formatDay, parseRange, pct, rangeBounds, timeAgo, waState } from "@/lib/format";
+import { FORM_SOURCES, callbackCountdown, delta, endOfToday, formatDateTime, formatDay, parseRange, pct, rangeBounds, timeAgo, waState } from "@/lib/format";
 import { LEAD_LIST_FIELDS, type LeadListRow, type Summary } from "@/lib/types";
 
 const PER_GROUP = 5;
@@ -20,6 +20,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
     { data: summary, error },
     human,
     due,
+    upcoming,
     hot,
     noReply,
     warm,
@@ -30,19 +31,21 @@ export default async function Overview({ searchParams }: { searchParams: Promise
     base().eq("needs_human", true).eq("status", "new").order("last_activity_at", { ascending: false }).limit(PER_GROUP).returns<LeadListRow[]>(),
     // 2. callbacks due by end of today, including overdue
     base().eq("status", "new").not("callback_at", "is", null).lte("callback_at", endOfToday(tz).toISOString()).order("callback_at", { ascending: true }).limit(PER_GROUP).returns<LeadListRow[]>(),
-    // 3. hot, not contacted, no callback asked
+    // 3. callbacks booked for a later day
+    base().eq("status", "new").gt("callback_at", endOfToday(tz).toISOString()).order("callback_at", { ascending: true }).limit(PER_GROUP).returns<LeadListRow[]>(),
+    // 4. hot, not contacted, no callback asked
     base().eq("status", "new").eq("score", "hot").is("callback_pref", null).eq("needs_human", false).order("last_activity_at", { ascending: false }).limit(PER_GROUP).returns<LeadListRow[]>(),
-    // 4. form leads with no WhatsApp reply after the client's threshold (default 2h)
+    // 5. form leads with no WhatsApp reply after the client's threshold (default 2h)
     base()
       .eq("status", "new")
-      .neq("source", "whatsapp")
+      .in("source", FORM_SOURCES)
       .is("first_reply_at", null)
       .in("followup_state", ["awaiting_reply", "unresponsive"])
       .lt("first_message_at", noReplyCutoff)
       .order("first_message_at", { ascending: false })
       .limit(PER_GROUP)
       .returns<LeadListRow[]>(),
-    // 5. warm, not contacted, no callback asked
+    // 6. warm, not contacted, no callback asked
     base().eq("status", "new").eq("score", "warm").is("callback_pref", null).eq("needs_human", false).order("last_activity_at", { ascending: false }).limit(PER_GROUP).returns<LeadListRow[]>(),
     supabase
       .from("lead_events")
@@ -64,10 +67,15 @@ export default async function Overview({ searchParams }: { searchParams: Promise
 
   const rate = pct(cur.replied, cur.form_leads);
   const prevRate = pct(prev.replied, prev.form_leads);
-  const kpis = [
-    { label: "Form leads", value: String(cur.form_leads), d: delta(cur.form_leads, prev.form_leads) },
+  const sources = [
+    { key: "meta_form", label: "Meta forms", n: cur.form_leads },
+    { key: "meta_ctwa", label: "WhatsApp ads", n: cur.ctwa_leads ?? 0 },
+    { key: "whatsapp", label: "Direct WhatsApp", n: cur.direct_leads },
+  ];
+  const kpis: { label: string; value: string; d: ReturnType<typeof delta> | { text: string; tone: "up" | "down" | "muted" }; split?: typeof sources }[] = [
+    { label: "Total leads", value: String(cur.new_leads), d: delta(cur.new_leads, prev.new_leads), split: sources },
     {
-      label: "Reply rate on WhatsApp",
+      label: "Form leads who replied",
       value: cur.form_leads ? `${rate}%` : "–",
       d: cur.form_leads
         ? rate === prevRate || !prev.form_leads
@@ -114,6 +122,18 @@ export default async function Overview({ searchParams }: { searchParams: Promise
       }),
     },
     {
+      key: "upcoming",
+      title: "Upcoming calls",
+      count: upcoming.count ?? 0,
+      view: "callback",
+      items: uniq(upcoming.data).map((l) => ({
+        lead: l,
+        dot: "due",
+        title: `Call ${l.name || "Unknown"} on ${formatDateTime(l.callback_at!, tz)}`,
+        sub: [l.score ? `${l.score[0].toUpperCase()}${l.score.slice(1)}` : null, what(l)].filter(Boolean).join(" · "),
+      })),
+    },
+    {
       key: "hot",
       title: "Hot leads not contacted",
       count: hot.count ?? 0,
@@ -156,7 +176,6 @@ export default async function Overview({ searchParams }: { searchParams: Promise
           <h1>Overview</h1>
           <p className="sub">
             Last {range} days · {formatDay(from, tz)} – {formatDay(to, tz)}, compared with the {range} days before
-            {cur.direct_leads ? ` · plus ${cur.direct_leads} direct WhatsApp ${cur.direct_leads === 1 ? "enquiry" : "enquiries"}` : ""}
           </p>
         </div>
         <div className="seg" role="group" aria-label="Period">
@@ -171,6 +190,13 @@ export default async function Overview({ searchParams }: { searchParams: Promise
             <div className="label">{k.label}</div>
             <div className="value">{k.value}</div>
             <div className={`delta ${k.d.tone}`}>{k.d.text}</div>
+            {k.split ? (
+              <div className="ksplit">
+                {k.split.map((x) => (
+                  <span key={x.key}><b>{x.n}</b> {x.label}</span>
+                ))}
+              </div>
+            ) : null}
           </div>
         ))}
       </div>
@@ -237,13 +263,14 @@ export default async function Overview({ searchParams }: { searchParams: Promise
         <section className="card">
           <div className="head" style={{ alignItems: "baseline" }}>
             <h2>Leads by campaign</h2>
-            <span className="note">What happened after the form, per Meta campaign</span>
+            <span className="note">Meta forms by campaign, WhatsApp ads by ad headline</span>
           </div>
           <div className="tbl-wrap">
             <table style={{ minWidth: 720 }}>
               <thead>
                 <tr>
-                  <th style={{ paddingLeft: 0 }}>Campaign</th>
+                  <th style={{ paddingLeft: 0 }}>Campaign or ad</th>
+                  <th>Type</th>
                   <th>Leads</th>
                   <th>Replied</th>
                   <th>Hot</th>
@@ -254,10 +281,11 @@ export default async function Overview({ searchParams }: { searchParams: Promise
               </thead>
               <tbody>
                 {s.campaigns.map((c) => (
-                  <tr key={c.campaign}>
+                  <tr key={`${c.channel}:${c.campaign}`}>
                     <td style={{ paddingLeft: 0 }} className="strong">{c.campaign}</td>
+                    <td>{c.channel === "whatsapp_ad" ? "WhatsApp ad" : "Form"}</td>
                     <td className="strong">{c.leads}</td>
-                    <td>{c.replied} <span style={{ color: "var(--muted)" }}>({pct(c.replied, c.leads)}%)</span></td>
+                    <td>{c.channel === "whatsapp_ad" ? "–" : <>{c.replied} <span style={{ color: "var(--muted)" }}>({pct(c.replied, c.leads)}%)</span></>}</td>
                     <td className="hotnum">{c.hot}</td>
                     <td>{c.warm}</td>
                     <td>{c.callbacks}</td>
