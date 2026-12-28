@@ -3,6 +3,7 @@ import type { Score, Status } from "@/lib/format";
 export type Kpis = {
   new_leads: number;
   form_leads: number;
+  ctwa_leads: number;
   direct_leads: number;
   replied: number;
   hot: number;
@@ -28,6 +29,7 @@ export type Funnel = {
 
 export type CampaignRow = {
   campaign: string;
+  channel: "form" | "whatsapp_ad";
   leads: number;
   replied: number;
   hot: number;
@@ -63,7 +65,7 @@ export type ServiceDetail = {
   breakdowns: { title: string; items: { label: string; n: number }[] }[];
 };
 
-export type Source = "whatsapp" | "meta_form" | "test";
+export type Source = "whatsapp" | "meta_form" | "meta_ctwa" | "test";
 export type FollowupState = "awaiting_reply" | "replied" | "unresponsive" | "stopped";
 
 export type AdContext = {
@@ -71,6 +73,9 @@ export type AdContext = {
   adset_name?: string;
   ad_name?: string;
   form_name?: string;
+  // click-to-WhatsApp ads: Meta sends the ad id and headline, not the campaign name
+  ad_id?: string;
+  headline?: string;
 };
 
 export type Lead = {

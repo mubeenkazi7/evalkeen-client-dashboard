@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireClient } from "@/lib/context";
-import { formatPhone, timeAgo } from "@/lib/format";
+import { FORM_SOURCES, formatPhone, timeAgo } from "@/lib/format";
 import { CallbackTag, ScorePill, SourceTag, StatusPill, WaPill } from "@/components/Pills";
 import { LEAD_LIST_FIELDS, type LeadListRow } from "@/lib/types";
 
@@ -19,7 +19,8 @@ const VIEWS = [
 const SOURCES = [
   { key: "all", label: "All sources" },
   { key: "meta_form", label: "Meta form" },
-  { key: "whatsapp", label: "WhatsApp" },
+  { key: "meta_ctwa", label: "WhatsApp ad" },
+  { key: "whatsapp", label: "Direct WhatsApp" },
   { key: "test", label: "Test form" },
 ];
 
@@ -46,13 +47,13 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
       query = query.eq("score", view);
       break;
     case "progress": // talking to the bot, not scored yet
-      query = query.is("score", null).or("source.eq.whatsapp,first_reply_at.not.is.null").eq("needs_human", false);
+      query = query.is("score", null).or("source.in.(whatsapp,meta_ctwa),first_reply_at.not.is.null").eq("needs_human", false);
       break;
     case "waiting":
-      query = query.neq("source", "whatsapp").is("first_reply_at", null).eq("followup_state", "awaiting_reply");
+      query = query.in("source", FORM_SOURCES).is("first_reply_at", null).eq("followup_state", "awaiting_reply");
       break;
     case "noreply":
-      query = query.neq("source", "whatsapp").is("first_reply_at", null).eq("followup_state", "unresponsive");
+      query = query.in("source", FORM_SOURCES).is("first_reply_at", null).eq("followup_state", "unresponsive");
       break;
     case "human":
       query = query.eq("needs_human", true);
@@ -82,7 +83,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
     <>
       <header>
         <h1>Leads</h1>
-        <p className="sub">Every lead from your Meta forms and WhatsApp. Open a lead to see the chat and update its status.</p>
+        <p className="sub">Every lead from your Meta forms, WhatsApp ads and direct WhatsApp messages. Open a lead to see the chat and update its status.</p>
       </header>
 
       <div className="filters">

@@ -1,6 +1,6 @@
 # evalkeen client dashboard
 
-Owner/staff dashboard for the Meta lead engine (Instant Form → WhatsApp → qualify → callback) and direct WhatsApp enquiries. Next.js 15 (App Router) + Supabase.
+Owner/staff dashboard for the Meta lead engine (Instant Form → WhatsApp → qualify → callback), click-to-WhatsApp ads and direct WhatsApp enquiries. Next.js 15 (App Router) + Supabase.
 
 ## How it fits together
 
@@ -19,10 +19,12 @@ WhatsApp → n8n bot ──(after reply)──► Supabase public.ingest_lead() 
 | Route | What it shows |
 |---|---|
 | `/login` | Email + password |
-| `/` | KPIs (form leads, WhatsApp reply rate, hot, callbacks), funnel of form leads, Needs your attention (asked for a person → calls due today → hot → no WhatsApp reply after `clients.no_reply_alert_min` → warm), leads by campaign, enquiries by service |
+| `/` | KPIs (total leads split by source, form leads who replied, hot, callbacks), funnel of form leads, Needs your attention (asked for a person → calls due today → upcoming calls → hot → no WhatsApp reply after `clients.no_reply_alert_min` → warm), leads by campaign, enquiries by service |
 | `/services/[id]` | Per-service: totals, countries asked for, answer breakdowns, recent leads |
 | `/leads` | All leads with source + WhatsApp state; filter by score, waiting for reply, no reply, asked for a person, callback requested, source; search by name or phone |
 | `/leads/[id]` | Source (campaign/ad/form), asked-for-a-person banner, callback card, qualification + form answers, follow-up line, timeline, conversation incl. follow-ups, status buttons |
+
+**Lead sources (`leads.source`):** `meta_form` = Instant Form, `meta_ctwa` = click-to-WhatsApp ad (tagged from Meta's `referral` on the lead's first message; grouped by ad headline because Meta doesn't send the campaign name), `whatsapp` = direct message, `test` = test form. The form funnel and reply rate count `meta_form` and `test` only.
 
 **Status vs WhatsApp state:** Status (New → Contacted → Booked → Consulted / Lost) is the team's own pipeline; the bot never changes it. WhatsApp state (waiting · nudge n of 3 · no reply · replied · asked for a person) is derived from `followup_state`, `followup_attempts`, `first_reply_at` and `needs_human`. A callback request is stored in `callback_pref` / `callback_at` and shown as a Callback badge, not as Booked.
 

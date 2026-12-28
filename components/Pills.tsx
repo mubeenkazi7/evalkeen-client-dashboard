@@ -17,7 +17,7 @@ export function WaPill({ lead }: { lead: Parameters<typeof waState>[0] }) {
 // Source with the campaign underneath (lists), or inline (detail header).
 export function SourceTag({ source, ad, inline }: { source: string; ad?: AdContext | null; inline?: boolean }) {
   const label = SOURCE_LABEL[source] ?? source;
-  const campaign = source !== "whatsapp" ? ad?.campaign_name : "";
+  const campaign = source !== "whatsapp" ? ad?.campaign_name || ad?.headline : "";
   if (inline) {
     return (
       <span className={`src src-${source}`}>
